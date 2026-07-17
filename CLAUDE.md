@@ -32,8 +32,9 @@ personalisation data owned by the `post-service` `topics` domain. Never put them
   Modules today: `user-service` (port 8081), `post-service` (port 8082). MVP1 keeps a **low
   service count** with strict DDD *domains* inside each (so a domain can be extracted to its own
   service later as a near-mechanical package move): `user-service` owns `user`, `usercharacteristic`,
-  `social`; `post-service` owns `posts`, `votes`, `feed`, `topics`. The only new service planned is
-  `agent-service` (unbiased-post agent) — see `docs/plans/mvp1-roadmap.md`. Wire cross-service
+  `social`; `post-service` owns `posts`, `votes`, `feed`, `topics`, `agent`. The Stage 7
+  unbiased-post agent remains a DDD domain inside `post-service` — see
+  `docs/plans/mvp1-roadmap.md`. Wire cross-service
   `service.*` rest-client URLs in `application.properties` as each call comes online.
 - **Mobile app:** Expo / React Native (TypeScript) under `frontend/mobile/your-say-news`.
   Routing via `expo-router` (file-based, with route groups like `(protected)`).
@@ -63,12 +64,14 @@ bun run test                          # three test panes; backend Testcontainers
 ```
 
 `bun run dev` runs [mprocs](https://github.com/pvolok/mprocs) (config in `mprocs.yaml`), which launches
-Compose, `user-service` (:8081), `post-service` (:8082) and the Expo frontend (:5173) — each in its
-own pane. Its startup script first verifies that Docker Desktop's daemon and Docker Compose are
-available. The application panes wait for Compose to become ready. When the Compose process is
-selected, `r` runs `docker compose down` and brings the stack back up; on other selected processes,
-`r` retains mprocs' normal focused-process restart behavior. `q` quits all processes and brings the
-Compose stack down. Docker volumes are preserved by both operations. Before
+Compose with `--build`, `user-service` (:8081), `post-service` (:8082) and the Expo frontend (:5173)
+— each in its own pane. Rebuilding on startup ensures the Liquibase migration and seed images always
+contain the current changelog files. Its startup script first verifies that Docker Desktop's daemon
+and Docker Compose are available. The application panes wait for Compose to become ready. When the
+Compose process is selected, `r` runs `docker compose down` and brings the stack back up with a
+rebuild; on other selected processes, `r` retains mprocs' normal focused-process restart behavior.
+`q` quits all processes and brings the Compose stack down. Docker volumes are preserved by both
+operations. Before
 each application pane starts, mprocs terminates any existing listener on its assigned port (`8081`,
 `8082` or `5173`) so stale local dev processes do not block startup.
 
