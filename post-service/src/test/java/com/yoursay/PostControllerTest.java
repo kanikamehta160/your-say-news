@@ -59,7 +59,7 @@ public class PostControllerTest {
 
         // The authenticated email resolves to a known user id (any forwarded bearer is accepted here).
         Mockito.when(userServiceClient.getUserByEmail(Mockito.eq(AUTHOR_EMAIL), Mockito.any()))
-                .thenReturn(Uni.createFrom().item(new UserServiceClient.UserRef(AUTHOR_ID)));
+                .thenReturn(Uni.createFrom().item(new UserServiceClient.UserRef(AUTHOR_ID, "Test", "Author")));
 
         PresignedPutObjectRequest put = Mockito.mock(PresignedPutObjectRequest.class);
         Mockito.when(put.url()).thenReturn(URI.create("https://s3.local/upload?sig=put").toURL());
