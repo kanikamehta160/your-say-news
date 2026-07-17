@@ -295,7 +295,7 @@ class FeedServiceImplTest {
             this.authorization = authorization;
             return userId == null
                     ? Uni.createFrom().nullItem()
-                    : Uni.createFrom().item(new UserRef(userId, null, null));
+                    : Uni.createFrom().item(new UserRef(userId));
         }
     }
 
