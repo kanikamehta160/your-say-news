@@ -135,7 +135,7 @@ class SentimentTallyTest {
     }
 
     @Test
-    void byCharacteristic_defaultKZero_suppressesNothing() {
+    void byCharacteristic_kZero_suppressesNothing() {
         SentimentBreakdownDto result =
                 tally.byCharacteristic(42L, "politicalPersuasion", sampleVotes(), 0);
         assertEquals(0, result.suppressedBuckets());

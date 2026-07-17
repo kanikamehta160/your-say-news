@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Pressable, StyleSheet } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator, Pressable, StyleSheet, Modal } from "react-native";
 import { useTheme, getEditorial, EditorialFont } from "@/constants/theme";
 import { Eyebrow } from "@/components/ui";
 import { useSentiment } from "../hooks/use-sentiment";
@@ -29,6 +29,7 @@ export function SentimentResults({ postId, onNextPost }: { postId: number; onNex
   const e = getEditorial(isDark);
   const [axis, setAxis] = useState(SENTIMENT_AXES[0].field);
   const [view, setView] = useState<SentimentViewKey>("counts");
+  const [privacyVisible, setPrivacyVisible] = useState(false);
   const { overall, breakdown, loading, error, retry } = useSentiment(postId, axis);
   const scrollMetrics = useRef({ offsetY: 0, viewportHeight: 0, contentHeight: 0 });
   const touchStartY = useRef(0);
@@ -78,7 +79,20 @@ export function SentimentResults({ postId, onNextPost }: { postId: number; onNex
         swipeStartedAtBottom.current = false;
       }}
     >
-      <Eyebrow text="How everyone voted" />
+      <View style={styles.overallHeader}>
+        <Eyebrow text="How everyone voted" />
+        <Pressable
+          onPress={() => setPrivacyVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="About these results"
+          style={[styles.infoButton, { borderColor: e.border }]}
+        >
+          <Text style={[styles.infoButtonText, { color: e.muted }]}>?</Text>
+        </Pressable>
+      </View>
+
+      <PrivacyModal visible={privacyVisible} onClose={() => setPrivacyVisible(false)} e={e} />
+
       {overallBar ? (
         <SentimentBar label="Overall" bucket={overallBar} overall />
       ) : error ? (
@@ -177,6 +191,68 @@ function BreakdownChart({ view, buckets }: { view: SentimentViewKey; buckets: Bu
   }
 }
 
+function PrivacyModal({
+  visible,
+  onClose,
+  e,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  e: ReturnType<typeof getEditorial>;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+        <Pressable
+          style={[styles.modalCard, { backgroundColor: e.privacyBg, borderColor: e.privacyBorder }]}
+          onPress={() => {}}
+        >
+          <Text style={[styles.modalTitle, { color: e.privacyText }]}>How results work</Text>
+          <PrivacyPoint
+            e={e}
+            title="Vote first, then see."
+            body="Results appear after you vote — so your view isn't shaped by the crowd before you've formed your own opinion."
+          />
+          <PrivacyPoint
+            e={e}
+            title="Groups, never individuals."
+            body="You see how groups of people voted. Your vote is never shown alongside your name or identity."
+          />
+          <PrivacyPoint
+            e={e}
+            title="Small groups are hidden."
+            body="If fewer than 5 people share a characteristic, their results aren't shown — to protect anonymity."
+          />
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            style={[styles.modalClose, { borderColor: e.privacyBorder }]}
+          >
+            <Text style={[styles.modalCloseText, { color: e.privacyText }]}>Got it</Text>
+          </Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+function PrivacyPoint({
+  title,
+  body,
+  e,
+}: {
+  title: string;
+  body: string;
+  e: ReturnType<typeof getEditorial>;
+}) {
+  return (
+    <View style={styles.modalPoint}>
+      <Text style={[styles.modalPointTitle, { color: e.privacyText }]}>{title}</Text>
+      <Text style={[styles.modalPointBody, { color: e.privacyText }]}>{body}</Text>
+    </View>
+  );
+}
+
 function ErrorRow({
   kind,
   onRetry,
@@ -251,6 +327,70 @@ const styles = StyleSheet.create({
     fontFamily: EditorialFont.mono,
     fontSize: 12,
     paddingVertical: 8,
+  },
+  overallHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  infoButton: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  infoButtonText: {
+    fontFamily: EditorialFont.sansBold,
+    fontWeight: "700",
+    fontSize: 12,
+    lineHeight: 14,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalCard: {
+    width: "100%",
+    borderRadius: 16,
+    borderWidth: 1.5,
+    padding: 24,
+    gap: 16,
+  },
+  modalTitle: {
+    fontFamily: EditorialFont.sansBold,
+    fontWeight: "700",
+    fontSize: 16,
+  },
+  modalPoint: {
+    gap: 3,
+  },
+  modalPointTitle: {
+    fontFamily: EditorialFont.sansBold,
+    fontWeight: "700",
+    fontSize: 13,
+  },
+  modalPointBody: {
+    fontFamily: EditorialFont.sans,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  modalClose: {
+    alignSelf: "flex-end",
+    borderWidth: 1.5,
+    borderRadius: 999,
+    paddingHorizontal: 20,
+    paddingVertical: 9,
+    marginTop: 4,
+  },
+  modalCloseText: {
+    fontFamily: EditorialFont.sansBold,
+    fontWeight: "700",
+    fontSize: 13,
   },
   errorRow: {
     gap: 10,
