@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet id="0007-backfill-post-author-names" author="kanika" context="seed">
+        <!-- Names match the seeded your_say_user rows: John(1), Jane(2), Alice(4), Maya(7), Theo(8). -->
+        <sql splitStatements="true" stripComments="true"><![CDATA[
+            UPDATE post SET author_name = 'John Doe'      WHERE user_id = 1;
+            UPDATE post SET author_name = 'Jane Smith'    WHERE user_id = 2;
+            UPDATE post SET author_name = 'Alice Williams' WHERE user_id = 4;
+            UPDATE post SET author_name = 'Maya Patel'    WHERE user_id = 7;
+            UPDATE post SET author_name = 'Theo Campbell' WHERE user_id = 8;
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

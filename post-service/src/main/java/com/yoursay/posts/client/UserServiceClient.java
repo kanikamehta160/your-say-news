@@ -30,8 +30,8 @@ public interface UserServiceClient {
     Uni<UserRef> getUserByEmail(@PathParam("email") String email,
                                 @HeaderParam("Authorization") String authorization);
 
-    /** Minimal view of a user — only the id crosses into the post domain. */
+    /** Minimal view of a user — id and first name are used by the post domain; everything else ignored. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record UserRef(Long id) {
+    record UserRef(Long id, String firstName, String lastName) {
     }
 }

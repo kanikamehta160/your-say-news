@@ -86,6 +86,7 @@ public class PostServiceImpl implements PostService {
                         // Author from the token; body userId (if any) and isUnbiased are ignored/forced.
                         Post post = new Post(author.id(), request.summary().trim(),
                                 request.supportQuestion().trim(), false);
+                        post.setAuthorName(buildDisplayName(author));
                         post.setCaseFor(emptyToNull(request.caseFor()));
                         post.setCaseAgainst(emptyToNull(request.caseAgainst()));
                         for (CreatePostRequest.Media m : media) {
@@ -132,6 +133,7 @@ public class PostServiceImpl implements PostService {
         return new PostDto(
                 post.getId(),
                 post.getUserId(),
+                post.getAuthorName(),
                 post.getSummary(),
                 post.getSupportQuestion(),
                 post.getCaseFor(),
@@ -225,6 +227,13 @@ public class PostServiceImpl implements PostService {
         if (mediaType == MediaType.VIDEO && !normalized.startsWith("video/")) {
             throw PostApiException.invalidVideoContentType(contentType);
         }
+    }
+
+    private static String buildDisplayName(UserServiceClient.UserRef author) {
+        String first = author.firstName() != null ? author.firstName().trim() : "";
+        String last = author.lastName() != null ? author.lastName().trim() : "";
+        String full = (first + " " + last).trim();
+        return full.isEmpty() ? null : full;
     }
 
     private static String emptyToNull(String value) {

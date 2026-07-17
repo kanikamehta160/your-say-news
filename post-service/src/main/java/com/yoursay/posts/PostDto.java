@@ -10,6 +10,7 @@ import java.util.List;
 public record PostDto(
         Long id,
         Long userId,
+        String authorName,
         String summary,
         String supportQuestion,
         String caseFor,

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.29.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet id="0010-add-post-author-name" author="kanika">
+        <!-- Store the author's display name at post-creation time so the feed never needs a
+             per-card call back to user-service. Nullable so pre-existing rows remain valid;
+             the seed backfill (0007) populates historical posts. -->
+        <addColumn tableName="post">
+            <column name="author_name" type="VARCHAR(200)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -33,6 +33,7 @@ export interface PostMedia {
 export interface Post {
   id: number;
   userId: number;
+  authorName: string | null;
   summary: string;
   supportQuestion: string;
   /** Optional one-line arguments shown as the "case for" / "case against" cards. */

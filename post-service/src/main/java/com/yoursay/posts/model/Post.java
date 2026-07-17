@@ -32,6 +32,9 @@ public class Post extends PanacheEntityBase {
     @Column(name = "case_against", columnDefinition = "text")
     private String caseAgainst;
 
+    @Column(name = "author_name", length = 200)
+    private String authorName;
+
     @Column(name = "is_unbiased", nullable = false)
     private boolean isUnbiased;
 
@@ -120,6 +123,14 @@ public class Post extends PanacheEntityBase {
 
     public void setCaseAgainst(String caseAgainst) {
         this.caseAgainst = caseAgainst;
+    }
+
+    public String getAuthorName() {
+        return authorName;
+    }
+
+    public void setAuthorName(String authorName) {
+        this.authorName = authorName;
     }
 
     public boolean isUnbiased() {

@@ -5,12 +5,14 @@ import {
   StyleSheet,
   Pressable,
   Animated,
+  Share,
   useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
 import { useTheme, getEditorial, EditorialFont, feedMediaHeight } from "@/constants/theme";
 import { VoteControls } from "@/features/votes";
+import { followUser, unfollowUser } from "@/features/profiles";
 import type { Post } from "../types";
 import { UnbiasedBadge } from "./UnbiasedBadge";
 import { PostVideo } from "./PostVideo";
@@ -57,6 +59,25 @@ export function PostCard({
   const hasMedia = Boolean(video) || images.length > 0;
   const isPortrait = (video ?? images[0])?.orientation === "PORTRAIT";
   const immersive = hasMedia && isPortrait;
+
+  const authorName = post.authorName ?? `Author ${post.userId}`;
+  const authorInitial = authorName.charAt(0).toUpperCase();
+  const [following, setFollowing] = useState(false);
+
+  const toggleFollow = async () => {
+    const next = !following;
+    setFollowing(next);
+    try {
+      if (next) await followUser(post.userId);
+      else await unfollowUser(post.userId);
+    } catch {
+      setFollowing(!next);
+    }
+  };
+
+  const handleShare = () => {
+    Share.share({ message: `"${post.supportQuestion}" — Your Say News`, title: "Your Say News" });
+  };
 
   // Immersive portrait only: the story panel rises over the video on "See more".
   const [expanded, setExpanded] = useState(false);
@@ -110,24 +131,42 @@ export function PostCard({
 
   // The vote — always visible. The votes domain owns the interaction, locked state and errors.
   const voteRow = <VoteControls postId={post.id} onNextPost={onNextPost} />;
-  const authorLink = (overMedia = false) => (
-    <Pressable
-      style={[
-        styles.authorPill,
-        overMedia && styles.authorOverlay,
-        {
-          borderColor: overMedia ? e.mediaScrim : e.border,
-          backgroundColor: overMedia ? e.mediaScrim : e.surface,
-        },
-      ]}
-      onPress={() => router.push(`/profiles/${post.userId}` as Href)}
-      accessibilityRole="button"
-      accessibilityLabel="Open author profile"
-    >
-      <Ionicons name="person-circle-outline" size={15} color={overMedia ? e.onMedia : e.ink} />
-      <Text style={[styles.authorText, { color: overMedia ? e.onMedia : e.ink }]}>Author {post.userId}</Text>
-    </Pressable>
-  );
+  const authorRow = (overMedia = false) => {
+    const tint = overMedia ? e.onMedia : e.ink;
+    const bg = overMedia ? e.mediaScrim : e.surface;
+    const border = overMedia ? e.mediaScrim : e.border;
+    return (
+      <View style={[styles.authorBar, overMedia && styles.authorBarOverlay]}>
+        <Pressable
+          style={[styles.authorPill, { backgroundColor: bg, borderColor: border }]}
+          onPress={() => router.push(`/profiles/${post.userId}` as Href)}
+          accessibilityRole="button"
+          accessibilityLabel={`View ${authorName}'s profile`}
+        >
+          <View style={[styles.avatar, { backgroundColor: e.lime }]}>
+            <Text style={[styles.avatarInitial, { color: e.bg }]}>{authorInitial}</Text>
+          </View>
+          <Text style={[styles.authorText, { color: tint }]}>{authorName}</Text>
+        </Pressable>
+        <Pressable
+          style={[styles.authorIconBtn, { backgroundColor: bg, borderColor: border }]}
+          onPress={toggleFollow}
+          accessibilityRole="button"
+          accessibilityLabel={following ? "Unfollow author" : "Follow author"}
+        >
+          <Ionicons name={following ? "person-remove-outline" : "person-add-outline"} size={13} color={tint} />
+        </Pressable>
+        <Pressable
+          style={[styles.authorIconBtn, { backgroundColor: bg, borderColor: border }]}
+          onPress={handleShare}
+          accessibilityRole="button"
+          accessibilityLabel="Share post"
+        >
+          <Ionicons name="share-outline" size={13} color={tint} />
+        </Pressable>
+      </View>
+    );
+  };
 
   // Two fixed shapes: a tall 4:5 box for the immersive portrait layout, a wide 16:9 box otherwise.
   const mediaBoxHeight = feedMediaHeight(immersive ? "PORTRAIT" : "LANDSCAPE", window.width);
@@ -180,7 +219,7 @@ export function PostCard({
           <View style={[styles.timeOverlay, { backgroundColor: e.mediaScrim }]}>
             <Text style={[styles.timeOverlayText, { color: e.onMedia }]}>{timeAgo(post.createdAt)}</Text>
           </View>
-          {authorLink(true)}
+          {authorRow(true)}
 
           {/* Falls back to cardHeight before the media area is measured so the panel stays hidden. */}
           <Animated.View
@@ -250,7 +289,7 @@ export function PostCard({
           <View style={[styles.timeOverlay, { backgroundColor: e.mediaScrim }]}>
             <Text style={[styles.timeOverlayText, { color: e.onMedia }]}>{timeAgo(post.createdAt)}</Text>
           </View>
-          {authorLink(true)}
+          {authorRow(true)}
         </View>
       )}
 
@@ -264,7 +303,7 @@ export function PostCard({
         )}
 
         {motionBox}
-        {!hasMedia && authorLink()}
+        {!hasMedia && authorRow()}
 
         {/* The scroll region: summary, then the case-for/against cards at the bottom. */}
         <ScrollableSummary text={post.summary} footer={caseFooter} />
@@ -383,26 +422,52 @@ const styles = StyleSheet.create({
     fontFamily: EditorialFont.mono,
     fontSize: 10,
   },
-  authorPill: {
+  authorBar: {
+    flexDirection: "row",
+    alignItems: "center",
     alignSelf: "flex-start",
+    gap: 6,
+  },
+  authorBarOverlay: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    zIndex: 2,
+  },
+  authorPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     borderWidth: 1,
     borderRadius: 999,
-    paddingHorizontal: 10,
+    paddingHorizontal: 8,
     paddingVertical: 5,
+  },
+  avatar: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarInitial: {
+    fontFamily: EditorialFont.sansBold,
+    fontWeight: "700",
+    fontSize: 10,
+    lineHeight: 12,
   },
   authorText: {
     fontFamily: EditorialFont.monoSemiBold,
     fontSize: 10,
     fontWeight: "600",
   },
-  authorOverlay: {
-    position: "absolute",
-    right: 12,
-    bottom: 12,
-    zIndex: 2,
+  authorIconBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   motionBox: {
     flexDirection: "row",

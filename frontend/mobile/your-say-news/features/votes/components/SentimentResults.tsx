@@ -85,7 +85,10 @@ export function SentimentResults({ postId, onNextPost }: { postId: number; onNex
           onPress={() => setPrivacyVisible(true)}
           accessibilityRole="button"
           accessibilityLabel="About these results"
-          style={[styles.infoButton, { borderColor: e.border }]}
+          style={({ pressed }) => [
+            styles.infoButton,
+            { borderColor: e.border, backgroundColor: pressed ? e.border : "transparent" },
+          ]}
         >
           <Text style={[styles.infoButtonText, { color: e.muted }]}>?</Text>
         </Pressable>
