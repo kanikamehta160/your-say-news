@@ -25,10 +25,48 @@ jest.mock("../hooks/use-create-post", () => ({
   }),
 }));
 
+jest.mock("@/features/agent", () => ({
+  useAgentJob: jest.fn(() => ({
+    jobId: null,
+    status: null,
+    draft: null,
+    model: null,
+    starting: false,
+    failureKind: null,
+    errorCode: null,
+    start: jest.fn(),
+    resumePolling: jest.fn(),
+    reset: jest.fn(),
+  })),
+  PepperDraftReview: () => null,
+}));
+
 describe("CreatePostScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSubmit.mockResolvedValue(null);
+  });
+
+  it("hides the Post button in Pepper mode", () => {
+    render(
+      <ThemeProvider>
+        <CreatePostScreen />
+      </ThemeProvider>
+    );
+    expect(screen.getByText("Post")).toBeOnTheScreen();
+    fireEvent.press(screen.getByText(/Pepper AI/));
+    expect(screen.queryByText("Post")).toBeNull();
+  });
+
+  it("cannot invoke manual submission in Pepper mode — Post action is absent", () => {
+    render(
+      <ThemeProvider>
+        <CreatePostScreen />
+      </ThemeProvider>
+    );
+    fireEvent.press(screen.getByText(/Pepper AI/));
+    expect(screen.queryByText("Post")).toBeNull();
+    expect(mockSubmit).not.toHaveBeenCalled();
   });
 
   it("puts the support question first and has no separate headline field", () => {

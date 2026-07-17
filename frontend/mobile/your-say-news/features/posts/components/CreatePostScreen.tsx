@@ -17,6 +17,7 @@ import { ComposeHeader } from "./ComposeHeader";
 import { ComposeModeToggle, type ComposeMode } from "./ComposeModeToggle";
 import { ComposeMediaField } from "./ComposeMediaField";
 import { PepperCompose } from "./PepperCompose";
+import { useAgentJob } from "@/features/agent";
 
 /**
  * The create-post experience in the editorial design language (design handoff).
@@ -36,18 +37,25 @@ export function CreatePostScreen() {
   const { picked, progress, submitting, error, fieldErrors, pickMedia, removeMedia, submit } =
     useCreatePost();
 
+  const agentJob = useAgentJob();
   const [mode, setMode] = useState<ComposeMode>("manual");
   const [summary, setSummary] = useState("");
   const [supportQuestion, setSupportQuestion] = useState("");
 
   const handlePublish = async () => {
+    if (mode !== "manual") return;
     const created = await submit({ summary, supportQuestion });
     if (created) router.back();
   };
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: e.bg }]} edges={["top", "bottom"]}>
-      <ComposeHeader onBack={() => router.back()} onPost={handlePublish} posting={submitting} />
+      <ComposeHeader
+        onBack={() => router.back()}
+        onPost={handlePublish}
+        posting={submitting}
+        showPostAction={mode === "manual"}
+      />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -62,7 +70,7 @@ export function CreatePostScreen() {
           <ComposeModeToggle mode={mode} onChange={setMode} />
 
           {mode === "pepper" ? (
-            <PepperCompose />
+            <PepperCompose agent={agentJob} />
           ) : (
             <>
               {/* SUPPORT QUESTION — the post's title, inverted onto ink */}

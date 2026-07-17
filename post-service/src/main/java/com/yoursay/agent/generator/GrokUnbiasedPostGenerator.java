@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yoursay.agent.AgentDraftDto;
 import com.yoursay.agent.client.XaiResponsesClient;
+import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.ProcessingException;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @ApplicationScoped
+@IfBuildProperty(name = "agent.provider", stringValue = "grok", enableIfMissing = true)
 public class GrokUnbiasedPostGenerator implements UnbiasedPostGenerator {
 
     private static final String API_KEY_NOT_CONFIGURED = "__not_configured__";

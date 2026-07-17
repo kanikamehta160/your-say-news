@@ -11,10 +11,12 @@ export function ComposeHeader({
   onBack,
   onPost,
   posting,
+  showPostAction = true,
 }: {
   onBack: () => void;
   onPost: () => void;
   posting?: boolean;
+  showPostAction?: boolean;
 }) {
   const { isDark } = useTheme();
   const e = getEditorial(isDark);
@@ -32,14 +34,18 @@ export function ComposeHeader({
 
       <Text style={[styles.title, { color: e.secondary }]}>NEW POST</Text>
 
-      <Pressable
-        onPress={onPost}
-        accessibilityRole="button"
-        disabled={posting}
-        style={[styles.post, { backgroundColor: e.lime, opacity: posting ? 0.6 : 1 }]}
-      >
-        <Text style={[styles.postText, { color: e.onLime }]}>{posting ? "Posting…" : "Post"}</Text>
-      </Pressable>
+      {showPostAction ? (
+        <Pressable
+          onPress={onPost}
+          accessibilityRole="button"
+          disabled={posting}
+          style={[styles.post, { backgroundColor: e.lime, opacity: posting ? 0.6 : 1 }]}
+        >
+          <Text style={[styles.postText, { color: e.onLime }]}>{posting ? "Posting…" : "Post"}</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.postSpacer} />
+      )}
     </View>
   );
 }
@@ -79,6 +85,9 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
+  },
+  postSpacer: {
+    width: 60,
   },
   postText: {
     fontFamily: EditorialFont.sansBold,
