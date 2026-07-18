@@ -1,5 +1,17 @@
 # Stage 7 — Unbiased Post agent
 
+> **Superseded sections.** The following parts of this plan have been superseded and must not be
+> used as implementation references:
+>
+> - **§ Publish** (HTTP API) — the input model described here (frontend submits reviewed text) is
+>   superseded. The server loads its own stored draft; the frontend sends only minimal user-owned
+>   inputs. See [`docs/features/pepper-story-studio.md`](../features/pepper-story-studio.md)
+>   § Phase 1B and [ADR-023](../../wiki/ADR-023-2026-07-18-immutable-evidence-pepper-publication.md).
+> - **§ `post_source`** (Persistence) — superseded by `post_evidence_pack` as the canonical
+>   Evidence Pack. See ADR-023.
+> - **Delivery order step 5** — "review/edit" has been updated to "review and acknowledge".
+>   Editing generated content before publish is deferred beyond Phase 1B.
+
 Implementation plan for MVP1 Stage 7. The agent is a strict DDD domain inside `post-service`, not
 a separately deployed service. It uses xAI's Grok Responses API with live web search to produce a
 reviewable draft whose factual claims retain their supporting URLs.
@@ -98,10 +110,15 @@ page content.
 
 `POST /agent/jobs/{jobId}/publish`
 
-Accepts the reviewed text plus optional existing post-media upload references. It validates job
-ownership and state, creates `isUnbiased=true` content through `PostService`, persists source
-mapping and atomically marks the job `PUBLISHED`. Repeated publish calls return the same post rather
-than creating duplicates.
+> **Superseded.** See [`docs/features/pepper-story-studio.md`](../features/pepper-story-studio.md)
+> § Phase 1B publish endpoint and ADR-023 for the authoritative contract.
+
+The server loads its own stored and validated draft from the job record. It does not accept
+frontend-submitted reconstructed draft text. The frontend sends only minimal user-owned inputs:
+confirmed media references from the creator's own uploads, and the human review acknowledgement.
+The endpoint validates job ownership and state, creates `isUnbiased=true` content through
+`PostService`, atomically persists the immutable Evidence Pack, and marks the job `PUBLISHED`.
+Repeated publish calls return the same post without inserting duplicate rows.
 
 ## Persistence
 
@@ -121,13 +138,14 @@ than creating duplicates.
 Workers claim jobs atomically, use bounded exponential retry, and stop after three attempts.
 Startup/polling may reclaim stale `RESEARCHING` jobs.
 
-### `post_source`
+### Evidence Pack — `post_evidence_pack`
 
-- post ID foreign key;
-- section (`SUMMARY`, `CASE_FOR`, `CASE_AGAINST`);
-- claim and source order;
-- URL, title and publisher; and
-- uniqueness preventing duplicate mappings.
+> **Superseded.** `post_source` described in the original plan is superseded by
+> `post_evidence_pack` as the canonical Evidence Pack. See ADR-023 for the full schema.
+
+The Evidence Pack is an immutable snapshot of the complete reviewed draft, persisted atomically
+at publish time. Normalised source rows may be derived from it at read time if needed for
+performance, but `post_evidence_pack` is the authoritative record.
 
 ## Image policy
 
@@ -183,6 +201,6 @@ No test calls the live xAI API.
 2. Add generation-job migration, public DTOs and authenticated create/status endpoints.
 3. Add the generator interface, Grok client, strict schema/prompt and worker.
 4. Add publish/source persistence through the public `posts` contract.
-5. Add mobile conversation, progress, review/edit, media attachment and publish flow.
+5. Add mobile conversation, progress, review and acknowledge, media attachment and publish flow.
 6. Add unbiased badges and source rendering everywhere a post appears.
 7. Add telemetry dashboards, cost/latency limits and evaluation fixtures for bias/source quality.

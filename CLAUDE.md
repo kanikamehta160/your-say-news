@@ -26,6 +26,23 @@ Topic interests are different from sentiment characteristics: they are private, 
 personalisation data owned by the `post-service` `topics` domain. Never put them in
 `CharacteristicAnswers`, vote snapshots, public profiles or characteristic breakdown APIs.
 
+## Pepper, Story Studio and the Perspective system
+
+- **[`docs/product/pepper-perspective-system.md`](docs/product/pepper-perspective-system.md)** — product vision, privacy constraints, what the system must never become.
+- **[`docs/features/pepper-story-studio.md`](docs/features/pepper-story-studio.md)** — creator flow, seven states, Phase 1B publish requirements, acceptance criteria.
+- **[`docs/plans/pepper-perspective-roadmap.md`](docs/plans/pepper-perspective-roadmap.md)** — phased delivery status (✅ / 🔵 / ⬜).
+
+Core invariants — do not violate without an ADR:
+
+1. **Language:** use "Pepper-assisted", "source-linked", "evidence-backed", "human-reviewed". Never use "unbiased" in UI copy or docs. `isUnbiased` is an implementation field only. Badge naming for published Pepper-assisted posts is a separate product decision.
+2. **Source validation scope:** the validator confirms each claim URL appeared in the provider-returned citation set. It does not prove the source supports the claim or is reliable. The creator assesses reliability during review.
+3. **Fixture rejection is server-side:** jobs with a model identifier starting `pepper-dev-fixture-` must be rejected by the publish endpoint, not only warned about in the client.
+4. **Server loads its own draft at publish:** the frontend does not submit reconstructed draft text. The backend loads the stored, validated draft from the job record.
+5. **Editing before publish is deferred:** do not implement pre-publish editing of generated content without a new ADR.
+6. **Evidence Pack is immutable:** `post_evidence_pack` rows are never silently rewritten. Corrections use append-only revisions with an audit reason.
+
+Any change to the Evidence Pack schema, addition of a new AI provider, or change to the publish lifecycle requires a new or updated ADR.
+
 ## Tech stack
 
 - **Backend:** Quarkus (latest release), Java 25, Gradle (Kotlin DSL) multi-module. Group id `com.yoursay`.
