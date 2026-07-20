@@ -85,7 +85,8 @@ public class GrokUnbiasedPostGenerator implements UnbiasedPostGenerator {
 
         String responseModel = textOr(response, "model", model);
         String responseId = textOr(response, "id", null);
-        return new GenerationResult(draft, responseModel, responseId);
+        return new GenerationResult(draft, responseModel, responseId,
+                "xai-grok", GrokPromptFactory.PROMPT_VERSION);
     }
 
     private static String findOutputText(JsonNode response) {

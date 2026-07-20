@@ -46,6 +46,12 @@ public class AgentGenerationJob extends PanacheEntityBase {
     @Column(name = "provider_response_id", length = 128)
     private String providerResponseId;
 
+    @Column(name = "provider", length = 64)
+    private String provider;
+
+    @Column(name = "prompt_version", length = 64)
+    private String promptVersion;
+
     @Column(name = "draft", columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)
     private JsonNode draft;
@@ -105,11 +111,14 @@ public class AgentGenerationJob extends PanacheEntityBase {
         errorMessage = null;
     }
 
-    public void markDraftReady(JsonNode draft, String model, String providerResponseId) {
+    public void markDraftReady(JsonNode draft, String model, String providerResponseId,
+                               String provider, String promptVersion) {
         this.status = AgentJobStatus.DRAFT_READY;
         this.draft = draft;
         this.model = model;
         this.providerResponseId = providerResponseId;
+        this.provider = provider;
+        this.promptVersion = promptVersion;
         this.completedAt = Instant.now();
         this.nextAttemptAt = null;
         this.errorCode = null;
@@ -164,6 +173,14 @@ public class AgentGenerationJob extends PanacheEntityBase {
 
     public String getModel() {
         return model;
+    }
+
+    public String getProvider() {
+        return provider;
+    }
+
+    public String getPromptVersion() {
+        return promptVersion;
     }
 
     public JsonNode getDraft() {

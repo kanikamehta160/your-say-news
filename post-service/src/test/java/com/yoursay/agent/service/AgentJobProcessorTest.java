@@ -90,10 +90,13 @@ class AgentJobProcessorTest {
         Mockito.when(repository.findByIdOptional(job.getId())).thenReturn(Optional.of(job));
         AgentDraftDto draft = draft();
 
-        processor.complete(job.getId(), new GenerationResult(draft, "grok-4.3", "resp_policy_123"));
+        processor.complete(job.getId(), new GenerationResult(draft, "grok-4.3", "resp_policy_123",
+                "xai-grok", "unbiased-post-v1"));
 
         assertEquals(AgentJobStatus.DRAFT_READY, job.getStatus());
         assertEquals("grok-4.3", job.getModel());
+        assertEquals("xai-grok", job.getProvider());
+        assertEquals("unbiased-post-v1", job.getPromptVersion());
         assertEquals("Should the policy be adopted?",
                 processor.objectMapper.treeToValue(job.getDraft(), AgentDraftDto.class).supportQuestion());
         assertEquals("A verified factual statement.",

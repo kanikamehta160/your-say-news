@@ -72,6 +72,18 @@ class MockUnbiasedPostGeneratorTest {
     }
 
     @Test
+    void provider_equalsFixtureIdentifier() {
+        GenerationResult result = generator.generate("any topic");
+        assertEquals("pepper-fixture", result.provider());
+    }
+
+    @Test
+    void promptVersion_equalsFixtureVersion() {
+        GenerationResult result = generator.generate("any topic");
+        assertEquals("pepper-dev-fixture-v1", result.promptVersion());
+    }
+
+    @Test
     void allSourceUrls_beginWithFixturePrefix() {
         GenerationResult result = generator.generate("any topic");
         for (AgentSourceDto source : result.draft().sources()) {

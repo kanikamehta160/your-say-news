@@ -5,6 +5,8 @@ import com.yoursay.agent.AgentDraftDto;
 public record GenerationResult(
         AgentDraftDto draft,
         String model,
-        String providerResponseId
+        String providerResponseId,
+        String provider,
+        String promptVersion
 ) {
 }

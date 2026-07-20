@@ -21,6 +21,7 @@ public class MockUnbiasedPostGenerator implements UnbiasedPostGenerator {
 
     private static final String MODEL = "pepper-dev-fixture-v1";
     private static final String PROVIDER_RESPONSE_ID = "pepper-fixture-response-v1";
+    private static final String PROMPT_VERSION = "pepper-dev-fixture-v1";
 
     private static final String SOURCE_PILOT = "https://example.com/pepper-fixture/pilot-study";
     private static final String SOURCE_WELLBEING = "https://example.com/pepper-fixture/wellbeing-survey";
@@ -47,6 +48,6 @@ public class MockUnbiasedPostGenerator implements UnbiasedPostGenerator {
                 "A clearly fictional illustration of Millbrook Town Hall, a made-up location in a made-up region.",
                 "fictional millbrook town hall illustration"
         );
-        return new GenerationResult(draft, MODEL, PROVIDER_RESPONSE_ID);
+        return new GenerationResult(draft, MODEL, PROVIDER_RESPONSE_ID, "pepper-fixture", PROMPT_VERSION);
     }
 }

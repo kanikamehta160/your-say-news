@@ -46,6 +46,8 @@ class GrokUnbiasedPostGeneratorTest {
 
         assertEquals("grok-4.3", result.model());
         assertEquals("resp_uk_voting_age", result.providerResponseId());
+        assertEquals("xai-grok", result.provider());
+        assertEquals("unbiased-post-v1", result.promptVersion());
         assertEquals("Should the UK voting age be lowered to 16?", result.draft().supportQuestion());
         assertEquals(
                 "The proposal would extend voting rights to 16- and 17-year-olds.",

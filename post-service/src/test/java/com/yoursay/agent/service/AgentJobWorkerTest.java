@@ -30,7 +30,8 @@ class AgentJobWorkerTest {
         UUID id = UUID.randomUUID();
         AgentJobProcessor.JobWork work = new AgentJobProcessor.JobWork(
                 id, "Cover a current policy dispute.", 1);
-        GenerationResult result = new GenerationResult(null, "grok-4.3", "resp_policy_123");
+        GenerationResult result = new GenerationResult(null, "grok-4.3", "resp_policy_123",
+                "xai-grok", "unbiased-post-v1");
         Mockito.when(processor.claimNext()).thenReturn(Optional.of(work));
         Mockito.when(generator.generate(work.request())).thenReturn(result);
 

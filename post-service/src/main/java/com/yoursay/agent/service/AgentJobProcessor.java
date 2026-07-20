@@ -42,7 +42,8 @@ public class AgentJobProcessor {
         AgentGenerationJob job = repository.findByIdOptional(id)
                 .orElseThrow(() -> new IllegalStateException("Agent job disappeared: " + id));
         job.markDraftReady(objectMapper.valueToTree(result.draft()),
-                result.model(), result.providerResponseId());
+                result.model(), result.providerResponseId(),
+                result.provider(), result.promptVersion());
     }
 
     @Transactional
